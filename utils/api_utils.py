@@ -19,7 +19,8 @@ def log_response(func):
         )
         Logger.info(
             f"Response status code= '{response.status_code}', "
-            f"elalpsed_time= {response.elapsed}\n{body}"
+            f"elapsed_time= {response.elapsed}\n{body}"
+            f"\n{'-' * 80}"
         )
         return response
 

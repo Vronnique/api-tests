@@ -28,6 +28,7 @@ class AuthService(BaseService):
         response = self.authorization_helper.post_login(data=login_request.model_dump())
         return LoginResponse(**response.json())
 
-    def get_user(self) -> UserResponse:
-        response = self.user_helper.get_me()
+    def get_user(self, token: str | None = None) -> UserResponse:
+        headers = {"Authorization": f"Bearer {token}"} if token else None
+        response = self.user_helper.get_me(headers=headers)
         return UserResponse(**response.json())

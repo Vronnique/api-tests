@@ -42,6 +42,20 @@ class UniversityService(BaseService):
         response = self.grade_helper.post_grade(data=grade_request.model_dump())
         return GradeResponse(**response.json())
 
-    def get_grade_stats(self, params: dict) -> GradeStatisticResponse:
+    def get_grade_stats(
+        self,
+        student_id: int | None = None,
+        teacher_id: int | None = None,
+        group_id: int | None = None,
+    ) -> GradeStatisticResponse:
+        params = {
+            k: v
+            for k, v in {
+                "student_id": student_id,
+                "teacher_id": teacher_id,
+                "group_id": group_id,
+            }.items()
+            if v is not None
+        }
         response = self.grade_helper.get_stats(params=params)
         return GradeStatisticResponse(**response.json())

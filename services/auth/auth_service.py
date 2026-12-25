@@ -29,6 +29,7 @@ class AuthService(BaseService):
         return LoginResponse(**response.json())
 
     def get_user(self, token: str | None = None) -> UserResponse:
-        headers = {"Authorization": f"Bearer {token}"} if token else None
-        response = self.user_helper.get_me(headers=headers)
+        if token:
+            self.api_utils.session.headers["Authorization"] = f"Bearer {token}"
+        response = self.user_helper.get_me()
         return UserResponse(**response.json())

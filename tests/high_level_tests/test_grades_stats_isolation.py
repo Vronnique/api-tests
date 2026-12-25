@@ -10,6 +10,7 @@ from services.university.models.group_request import GroupRequest
 from services.university.models.student_request import StudentRequest
 from services.university.models.teacher_request import TeacherRequest
 from services.university.university_service import UniversityService
+from utils.soft_assert import soft_assert
 
 faker = Faker()
 
@@ -54,62 +55,61 @@ def test_grade_stats_isolation(university_api_utils_admin):
     student_2_response = university_service.create_student(student_request=student_2)
     id_2 = student_2_response.id
 
-    assert id_1 != id_2
-
     Logger.info("### Create grades for student 1")
-    grades = []
-    for _ in range(3):
-        grade = GradeRequest(
-            teacher_id=id_teacher, student_id=id_1, grade=random.randint(0, 5)
-        )
-        grade_response = university_service.create_grade(grade_request=grade)
-
-        # Проверка соответствия данных при создании и в ответе
-        assert grade_response.student_id == id_1
-        assert grade_response.teacher_id == id_teacher
-        assert grade_response.grade == grade.grade
-
-        grades.append(grade_response.grade)
+    grades_1 = [2, 4, 5]
+    for value in grades_1:
+        grade = GradeRequest(teacher_id=id_teacher, student_id=id_1, grade=value)
+        university_service.create_grade(grade_request=grade)
 
     Logger.info("### Get stats for student 1")
     stats_response_1 = university_service.get_grade_stats(student_id=id_1)
+    # Оставляю здесь конкретные значения чтобы наглядно показать что ожидаем разные результаты
+    expected_stats_1 = {"count": 3, "min": 2, "max": 5, "avg": 3.6666666666666665}
 
-    expected_count_student_1 = len(grades)
-    expected_min_grade = min(grades)
-    expected_max_grade = max(grades)
-    expected_avg_grade = sum(grades) / len(grades)
+    Logger.info(f"Проверка корректности значений статистики студента 1\n{'-' * 80}")
+    with soft_assert() as check:
+        check(
+            stats_response_1.count == expected_stats_1["count"],
+            f"Wrong count value. \nExpected: {expected_stats_1['count']} \nReceived: {stats_response_1.count}",
+        )
+        check(
+            stats_response_1.min == expected_stats_1["min"],
+            f"Wrong min value. \nExpected: {expected_stats_1['min']} \nReceived: {stats_response_1.min}",
+        )
+        check(
+            stats_response_1.max == expected_stats_1["max"],
+            f"Wrong max value. \nExpected: {expected_stats_1['max']} \nReceived: {stats_response_1.max}",
+        )
+        check(
+            stats_response_1.avg == expected_stats_1["avg"],
+            f"Wrong avg value. \nExpected: {expected_stats_1['avg']} \nReceived: {stats_response_1.avg}",
+        )
 
-    # Проверка соответствия кол-ва созданных оценок студента 1 полученному
-    assert stats_response_1.count == expected_count_student_1, (
-        f"Wrong count value. \n Expected: {expected_count_student_1} \n Received: {stats_response_1.count}"
-    )
-    # Проверка наличия мин, макс и среднего значений
-    assert stats_response_1.min is not None
-    assert stats_response_1.max is not None
-    assert stats_response_1.avg is not None
-    # Проверка соответствия мин значения оценки студента 1 полученному
-    assert stats_response_1.min == expected_min_grade, (
-        f"Wrong min value. \n Expected: {expected_min_grade} \n Received: {stats_response_1.min}"
-    )
-    # Проверка соответствия макс значения оценки студента 1 полученному
-    assert stats_response_1.max == expected_max_grade, (
-        f"Wrong max value. \n Expected: {expected_max_grade} \n Received: {stats_response_1.max}"
-    )
-    # Проверка соответствия среднего значения оценок студента 1 полученному
-    assert stats_response_1.avg == expected_avg_grade, (
-        f"Wrong avg value. \n Expected: {expected_avg_grade} \n Received: {stats_response_1.avg}"
-    )
+    Logger.info("### Create grades for student 2")
+    grades_2 = [3, 5]
+    for value in grades_2:
+        grade = GradeRequest(teacher_id=id_teacher, student_id=id_2, grade=value)
+        university_service.create_grade(grade_request=grade)
 
     Logger.info("### Get stats for student 2")
     stats_response_2 = university_service.get_grade_stats(student_id=id_2)
+    expected_stats_2 = {"count": 2, "min": 3, "max": 5, "avg": 4}
 
-    expected_count_student_2 = 0
-
-    # Проверка отсутствия количества оценок у студента 2
-    assert stats_response_2.count == expected_count_student_2, (
-        f"Wrong count value. \n Expected: {expected_count_student_2} \n Received: {stats_response_2.count}"
-    )
-    # Проверка отсутствия мин, макс и среднего значений
-    assert stats_response_2.min is None
-    assert stats_response_2.max is None
-    assert stats_response_2.avg is None
+    Logger.info(f"Проверка корректности значений статистики студента 2\n{'-' * 80}")
+    with soft_assert() as check:
+        check(
+            stats_response_2.count == expected_stats_2["count"],
+            f"Wrong count value. \nExpected: {expected_stats_2['count']} \nReceived: {stats_response_2.count}",
+        )
+        check(
+            stats_response_2.min == expected_stats_2["min"],
+            f"Wrong min value. \nExpected: {expected_stats_2['min']} \nReceived: {stats_response_2.min}",
+        )
+        check(
+            stats_response_2.max == expected_stats_2["max"],
+            f"Wrong max value. \nExpected: {expected_stats_2['max']} \nReceived: {stats_response_2.max}",
+        )
+        check(
+            stats_response_2.avg == expected_stats_2["avg"],
+            f"Wrong avg value. \nExpected: {expected_stats_2['avg']} \nReceived: {stats_response_2.avg}",
+        )

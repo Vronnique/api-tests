@@ -48,14 +48,7 @@ class UniversityService(BaseService):
         teacher_id: int | None = None,
         group_id: int | None = None,
     ) -> GradeStatisticResponse:
-        params = {
-            k: v
-            for k, v in {
-                "student_id": student_id,
-                "teacher_id": teacher_id,
-                "group_id": group_id,
-            }.items()
-            if v is not None
-        }
-        response = self.grade_helper.get_stats(params=params)
+        response = self.grade_helper.get_stats(
+            student_id=student_id, teacher_id=teacher_id, group_id=group_id
+        )
         return GradeStatisticResponse(**response.json())

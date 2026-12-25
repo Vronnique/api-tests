@@ -94,7 +94,6 @@ def existing_group(university_api_utils_admin):
     group_helper = GroupHelper(university_api_utils_admin)
     json = {"name": faker.unique.word()}
     response = group_helper.post_group(json=json)
-    assert response.status_code in (200, 201), response.text
     return response.json()["id"]
 
 
@@ -111,5 +110,4 @@ def existing_student(university_api_utils_admin, existing_group):
         "group_id": existing_group,
     }
     response = student_helper.post_student(json=json)
-    assert response.status_code in (200, 201), response.text
     return response

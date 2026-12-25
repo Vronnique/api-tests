@@ -1,3 +1,4 @@
+from logger.logger import Logger
 from services.auth.helpers.user_helper import UserHelper
 
 
@@ -7,7 +8,10 @@ class TestUsers:
 
         response = user_helper.get_me()
 
-        # Проверка успешного получения информации зарегистрированного пользователя
+        Logger.info(
+            "Проверка успешного получения информации зарегистрированного пользователя"
+            f"\n{'-' * 80}"
+        )
         assert response.status_code == 200, (
             f"Wrong status code. \n Expected: 200 \n Actual: {response.status_code}"
         )
@@ -16,7 +20,10 @@ class TestUsers:
         user_helper = UserHelper(api_utils=auth_api_utils_anonym)
         response = user_helper.get_me()
 
-        # Проверка получения информации не авторизованного пользователя
+        Logger.info(
+            f"Проверка получения информации не авторизованного пользователя"
+            f"\n{'-' * 80}"
+        )
         assert response.status_code == 403, (
             f"Wrong status code. \n Expected: 403 \n Actual: {response.status_code}"
         )
@@ -26,7 +33,10 @@ class TestUsers:
 
         response = user_helper.get_me(headers={"Authorization": "Bearer invalid_token"})
 
-        # Проверка получения информации зарегистрированного пользователя с невалидным токеном
+        Logger.info(
+            "Проверка получения информации зарегистрированного пользователя с невалидным токеном"
+            f"\n{'-' * 80}"
+        )
         assert response.status_code == 401, (
             f"Wrong status code. \n Expected: 401 \n Actual: {response.status_code}"
         )
